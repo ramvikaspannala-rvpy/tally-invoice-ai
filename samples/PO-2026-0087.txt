@@ -1,0 +1,16 @@
+PURCHASE ORDER
+PO No: PO-2026-0087   Date: 02-11-2026
+Supplier: Sri Venkata Traders  GSTIN: 36ABCDE1234F1Z5  PAN: ABCDE1234F
+Buyer: Nova Retail Pvt Ltd  GSTIN: 36PQRST6789K1Z2
+Place of supply: 36-Telangana
+Bank: HDFC Bank  A/c No: 50100234567890  IFSC: HDFC0001234
+
+No | Description | HSN | Qty | Rate | Disc% | Taxable | GST% | CGST | SGST | Total
+1 | Laptop Stand Aluminium | 8302 | 10 | 1200 | 5 | 11400 | 18 | 1026 | 1026 | 13452
+2 | Wireless Mouse | 8471 | 25 | 450 | - | 11250 | 18 | 1012.5 | 1012.5 | 13275.0
+3 | USB-C Cable 1m | 8544 | 50 | 120 | - | 6000 | 18 | 540 | 540 | 7080
+
+Subtotal: 28650
+Freight: 500.00
+Total GST: 5157.0
+Grand Total: 34307.00

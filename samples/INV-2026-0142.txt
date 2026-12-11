@@ -1,0 +1,17 @@
+TAX INVOICE
+Invoice No: INV-2026-0142   Date: 20-11-2026
+Supplier: Sri Venkata Traders  GSTIN: 36ABCDE1234F1Z5  PAN: ABCDE1234F
+Buyer: Nova Retail Pvt Ltd  GSTIN: 36PQRST6789K1Z2
+Place of supply: 36-Telangana
+Bank: HDFC Bank  A/c No: 50100234567890  IFSC: HDFC0001234
+
+No | Description | HSN | Qty | Rate | Disc% | Taxable | GST% | CGST | SGST | Total
+1 | Laptop Stand Aluminium | 8302 | 10 | 1250 | 5 | 11875 | 18 | 1068.75 | 1068.75 | 14012.50
+2 | Wireless Optical Mouse | 8471 | 20 | 450 | - | 9000 | 18 | 810 | 810 | 10620
+3 | USB-C Cable 1m | - | 50 | 120 | - | 6000 | 12 | 360 | 360 | 6720
+4 | Carrying Case | 4202 | 5 | 300 | - | 1500 | 18 | 135 | 135 | 1770
+
+Subtotal: 28375
+Freight: 500.00
+Total GST: 4747.50
+Grand Total: 33622.50

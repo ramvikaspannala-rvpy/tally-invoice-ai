@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerline · Invoice and PO reconciliation</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="rail" id="rail">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><strong>Ledgerline</strong><small>Invoice and PO reconciliation</small></div>
+    </div>
+    <button class="btn-new" id="newChat" type="button">New conversation</button>
+    <nav class="history" id="history" aria-label="Conversations"></nav>
+    <div class="status" id="status" aria-label="System status"></div>
+  </aside>
+
+  <main class="stage">
+    <header class="topbar">
+      <button class="icon-btn rail-toggle" id="railToggle" type="button" aria-label="Show or hide conversations">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+      </button>
+      <h1 id="title">New conversation</h1>
+      <div class="docs" id="docs" aria-label="Documents in this conversation"></div>
+    </header>
+
+    <section class="scroll" id="scroll" tabindex="-1">
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="hero" id="hero">
+          <div class="hero-copy">
+            <h2>Match every invoice to its purchase order.</h2>
+            <p>Attach both documents and ask in plain language. Every amount is recalculated in exact decimal arithmetic, and anything a document does not state is reported as not stated, never guessed.</p>
+            <div class="hero-actions">
+              <button class="btn-primary" id="loadSample" type="button">Load sample documents</button>
+              <span class="hint">An invoice and a purchase order with planted errors</span>
+            </div>
+          </div>
+          <div class="stack" id="stack" aria-hidden="true">
+            <div class="sheet s3"></div>
+            <div class="sheet s2">
+              <b>PO-2026-0087</b>
+              <div class="ln"><span>Laptop Stand</span><em>1,200.00</em></div>
+              <div class="ln"><span>Wireless Mouse</span><em>450.00</em></div>
+              <div class="ln"><span>USB-C Cable</span><em>120.00</em></div>
+            </div>
+            <div class="sheet s1">
+              <b>INV-2026-0142</b>
+              <div class="ln"><span>Laptop Stand</span><em class="bad">1,250.00</em></div>
+              <div class="ln"><span>Wireless Mouse</span><em>450.00</em></div>
+              <div class="ln"><span>USB-C Cable</span><em>120.00</em></div>
+              <div class="stamp-demo">Partially matched</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="composer">
+      <div class="suggest" id="suggest">
+        <button type="button">Reconcile these documents</button>
+        <button type="button">Give me a short summary</button>
+        <button type="button">Show the results in a table</button>
+        <button type="button">Explain only GST differences</button>
+        <button type="button">Generate a PDF report</button>
+      </div>
+      <div class="pending" id="pending"></div>
+      <div class="box" id="dropzone">
+        <button class="icon-btn" id="attach" type="button" aria-label="Attach documents">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7l8.8-8.8a3.3 3.3 0 0 1 4.7 4.7l-8.9 8.9a1.7 1.7 0 0 1-2.4-2.4l8.2-8.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <input type="file" id="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.xlsx,.csv,.txt,.json">
+        <textarea id="input" rows="1" placeholder="Ask about your documents, or attach an invoice and a purchase order" aria-label="Message"></textarea>
+        <button class="send" id="send" type="button" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p class="fine">PDF, Excel, CSV, TXT and JSON up to 10 MB. Sensitive identifiers are masked before AI processing.</p>
+    </footer>
+  </main>
+</div>
+<script src="/static/md.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
