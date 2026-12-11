@@ -21,7 +21,7 @@
 
 ## Quick Start
 
-### Option 1: Run via Docker (Recommended — Includes Tesseract OCR)
+### Option 1: Run via Docker
 
 Pull and run the pre-built container directly from Docker Hub:
 
@@ -78,7 +78,7 @@ Open `http://127.0.0.1:8000` in your browser. *(No API keys yet? Click **Load sa
 │   │   ├── responder.py         # Structured markdown & conversational response builder
 │   │   └── session.py           # Stateless client-side conversation state management
 │   ├── extraction/
-│   │   ├── loader.py            # Multi-format parser (PDF, Excel, CSV, TXT, JSON + OCR fallback)
+│   │   ├── loader.py            # Multi-format parser (PDF, Excel, CSV, TXT, JSON)
 │   │   ├── masking.py           # Regex/rule-based PII redaction before external API calls
 │   │   └── llm_extract.py       # Structured JSON extraction via Groq
 │   ├── reconciliation/
@@ -88,7 +88,7 @@ Open `http://127.0.0.1:8000` in your browser. *(No API keys yet? Click **Load sa
 ├── public/                      # Frontend UI (HTML5, CSS3, Vanilla JS) served via Vercel CDN / FastAPI
 ├── samples/                     # Sample invoice and purchase order datasets
 ├── tests/                       # Unit, pipeline, auth, and live integration test suites
-├── Dockerfile                   # Production container (Python 3.12-slim + Tesseract OCR on port 7860)
+├── Dockerfile                   # Production container (Python 3.12-slim on port 7860)
 ├── vercel.json                  # Vercel serverless Python + static asset routing
 └── requirements.txt             # Python dependencies
 ```
@@ -109,5 +109,5 @@ Open `http://127.0.0.1:8000` in your browser. *(No API keys yet? Click **Load sa
 ## Deployment & Honest Limits
 
 * **Vercel (Serverless):** Serves `public/` via CDN and runs FastAPI as a serverless Python function (`60s` max timeout). Uploads are capped at `3 MB` per file (`4 MB` per request), and conversation history persists in the visitor's browser.
-* **Docker (Render / Railway / Cloud Run / HF Spaces):** Includes `tesseract-ocr` for scanned PDFs/images and runs on port `7860`.
-* **Supported Formats:** Text-based `.pdf`, `.xlsx`, `.csv`, `.txt`, and `.json` (plus scanned PDFs/images when deployed via Docker). Arithmetic inconsistencies are always flagged deterministically for human review.
+* **Docker (Render / Railway / Cloud Run / HF Spaces):** Runs on `python:3.12-slim` exposing port `7860`.
+* **Supported Formats:** Text-based `.pdf`, `.xlsx`, `.csv`, `.txt`, and `.json` files only. Image uploads and scanned documents without selectable text are rejected. Arithmetic inconsistencies are always flagged deterministically for human review.
