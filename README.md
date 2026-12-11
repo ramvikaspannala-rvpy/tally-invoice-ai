@@ -1,104 +1,113 @@
-# Tally: AI document intelligence and invoice reconciliation
+# Tally — AI Document Intelligence & Invoice Reconciliation
 
-Chatbot that reads invoices and purchase orders, reconciles them with exact **Decimal** arithmetic, and answers
-follow-up questions. The AI (Groq `openai/gpt-oss-20b`) only *reads* documents and *understands requests*.
-It never does the maths.
+**Tally** is an end-to-end conversational AI platform that reads supplier invoices and purchase orders, reconciles them using **exact Python `Decimal` arithmetic**, and answers follow-up audit questions. 
 
-**Full Lang ecosystem:** LangChain (model factory, prompts, chains, runnable pipeline), **LangSmith** (every chat turn
-traced, threads, user feedback), **LangServe** (`/langserve/*` endpoints with playgrounds).
+> **Core Engineering Principle:** The LLM (`Groq · openai/gpt-oss-20b`) only *reads* unstructured documents and *understands* user intent—it **never** performs financial calculations. All totals, GST breakdowns, and line-item variances are verified deterministically in Python.
 
-Read `docs/HOW_IT_WORKS.md` for the step-by-step explanation.
+* **Live Production App:** [ai-powerd-invoice-document-project.vercel.app](https://vercel.app)
+* **Docker Hub Image:** `docker.io/ramvikaspannala/invoice-ai:latest`
+* **Source Repository:** [https://github.com](https://github.com)
 
-## 1. Run it on your laptop (Windows, VS Code)
+---
 
+## Architecture & Full Lang Ecosystem
+
+* **LangChain (LCEL):** Modular model factory, structured extraction prompts, intent routing, and end-to-end `RunnableSequence` pipelines.
+* **LangServe:** Production API endpoints (`/langserve/intent`, `/langserve/extract`, `/langserve/reconcile`) with interactive playgrounds.
+* **LangSmith:** Full observability across every chat turn, grouping multi-turn sessions into Threads, logging the `Decimal` engine as a tool run, and capturing 👍/👎 user feedback (`user_helpful`).
+* **Privacy-First PII Masking:** Sensitive identifiers (GSTIN, PAN, bank accounts, emails, phone numbers) are automatically masked before documents leave the server for LLM inference.
+
+---
+
+## Quick Start
+
+### Option 1: Run via Docker (Recommended — Includes Tesseract OCR)
+
+Pull and run the pre-built container directly from Docker Hub:
+
+```bash
+docker pull ramvikaspannala/invoice-ai:latest
+docker run -d --name invoice-app --env-file .env -p 7860:7860 ramvikaspannala/invoice-ai:latest
 ```
+* **Web Interface:** `http://127.0.0.1:7860`
+* **API Docs & LangServe:** `http://127.0.0`
+
+### Option 2: Run Locally on Windows / VS Code
+
+```powershell
 uv venv .venv --python 3.12
 uv pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
-Copy `.env.example` to `.env` and fill in `GROQ_API_KEY` (and `LANGSMITH_API_KEY` for tracing).
-Select the `.venv` interpreter in VS Code. Nothing runs locally except the web app: no model, no GPU.
+Add your `GROQ_API_KEY` (and optional `LANGSMITH_API_KEY`) to `.env`, select the `.venv` interpreter in VS Code, and run:
 
-| Open this file and press Run | What it does |
-|---|---|
-| `tests/check_groq_live.py` | checks your Groq key and model |
-| `tests/check_langsmith_live.py` | sends one traced turn + a thumbs-up to LangSmith |
-| `run.py` | starts the app at http://127.0.0.1:8000 |
-| `tests/test_engine.py`, `test_pipeline.py`, `test_tracing.py`, `test_auth.py` | tests (no keys or internet needed) |
-
-No keys yet? Click **Load sample documents**. Reconciliation, the board, tables, GST-only view and the PDF work without any key.
-
-## 2. Push to GitHub
-
-In the VS Code terminal, inside the project folder:
+```powershell
+python run.py
 ```
-git init
-git add .
-git commit -m "Tally: invoice reconciliation with LangChain, LangSmith, LangServe"
-git branch -M main
-```
-Create an **empty** repository on github.com (no README), then:
-```
-git remote add origin https://github.com/<your-username>/<repo-name>.git
-git push -u origin main
-```
-`.env` is in `.gitignore`, so your keys are never uploaded. Check the repo's **Actions** tab: CI runs all tests on every push.
+Open `http://127.0.0.1:8000` in your browser. *(No API keys yet? Click **Load sample documents**—reconciliation, the Loom Board, tables, GST filters, and PDF report exports work out of the box without any keys).*
 
-## 3. Deploy to Vercel
+---
 
-1. On vercel.com choose **Add New, Project**, then import the GitHub repository.
-2. Vercel detects FastAPI by itself (`pyproject.toml` sets the entrypoint, `vercel.json` sets the function limits). Leave build settings as they are.
-3. Open **Environment Variables** and add:
+## Environment Variables
 
-| Name | Value |
-|---|---|
-| `GROQ_API_KEY` | your Groq key |
-| `GROQ_MODEL` | `openai/gpt-oss-20b` |
-| `LANGSMITH_API_KEY` | your LangSmith key |
-| `LANGSMITH_PROJECT` | `invoice-ai-demo` |
-| `APP_PASSWORD` | a code of your choice (the site shows an unlock screen) |
+| Variable | Required | Description |
+| :--- | :---: | :--- |
+| `GROQ_API_KEY` | Optional* | Groq API key for LLM document extraction and intent classification. |
+| `GROQ_MODEL` | Optional | Defaults to `openai/gpt-oss-20b`. |
+| `LANGSMITH_API_KEY` | Optional | Enables automatic LangSmith tracing and feedback logging. |
+| `LANGSMITH_PROJECT` | Optional | LangSmith project name (e.g., `invoice-ai-demo`). |
+| `APP_PASSWORD` | Optional | Enables an access-code lock screen on the workspace. |
 
-4. Click **Deploy**. Every `git push` to `main` then redeploys automatically.
+*\*Without `GROQ_API_KEY`, the deterministic `Decimal` engine and sample document workflows continue functioning normally.*
 
-CLI alternative: `npm i -g vercel`, then `vercel` and `vercel --prod`.
+---
 
-**On Vercel:** the page comes from the CDN (`public/`), the API runs as one Python function (60 s max). Uploads are limited to
-3 MB per file and about 4 MB per message because Vercel rejects larger request bodies. OCR is not available there.
-Conversations live in the visitor's browser, not on the server.
+## Project Map
 
-Other targets: `Dockerfile` (includes Tesseract; works on Render, Railway, Fly.io, Hugging Face Spaces with port 7860, etc.).
-
-## 4. LangSmith
-
-Set `LANGSMITH_API_KEY` and tracing turns on by itself. In smith.langchain.com open your project:
-a `chat_turn` run per message with its four steps, `reconcile_engine_decimal` as a tool run, and all turns of a
-conversation grouped as a Thread. The 👍/👎 under each answer becomes feedback `user_helpful` on that trace.
-Privacy: documents are masked before they reach Groq, so traces contain only the masked text. Set `LANGSMITH_HIDE_INPUTS=true`
-and `LANGSMITH_HIDE_OUTPUTS=true` to keep content out of traces entirely.
-
-## 5. Project map
-
-```
-app/main.py              FastAPI app: /api/chat, /api/feedback, /api/health, /langserve/*
-app/chat/pipeline.py     one chat turn as a LangChain RunnableSequence (traced)
-app/chat/intent.py       understands the request (Groq + rules)
-app/extraction/          loader, masking, Groq extraction
-app/reconciliation/      engine.py: Decimal only, no AI
-app/chat/responder.py    text answers      app/chat/board.py  data for the loom board
-app/reports/             PDF report        app/tracing.py     LangSmith helpers
-public/                  the frontend (served by Vercel's CDN, or by FastAPI locally)
-tests/                   engine, pipeline, tracing (fake LangSmith), auth, requirements sync
+```text
+├── app/
+│   ├── main.py                  # FastAPI entrypoint (/api/chat, /api/feedback, /api/health, /langserve/*)
+│   ├── config.py                # Environment settings, file limits, and serverless flags
+│   ├── schemas.py               # Pydantic data models for invoices, POs, and discrepancies
+│   ├── tracing.py               # LangSmith trace flushing and user feedback helpers
+│   ├── langserve_routes.py      # LangServe chain mounts and interactive playgrounds
+│   ├── chat/
+│   │   ├── pipeline.py          # End-to-end chat turn as a traced LangChain RunnableSequence
+│   │   ├── intent.py            # Hybrid LLM + rule-based intent router
+│   │   ├── board.py             # Visual Loom Board thread mapping (matched vs. mismatched fields)
+│   │   ├── responder.py         # Structured markdown & conversational response builder
+│   │   └── session.py           # Stateless client-side conversation state management
+│   ├── extraction/
+│   │   ├── loader.py            # Multi-format parser (PDF, Excel, CSV, TXT, JSON + OCR fallback)
+│   │   ├── masking.py           # Regex/rule-based PII redaction before external API calls
+│   │   └── llm_extract.py       # Structured JSON extraction via Groq
+│   ├── reconciliation/
+│   │   └── engine.py            # Pure Python Decimal arithmetic reconciliation (zero LLM math)
+│   └── reports/
+│       └── pdf_report.py        # Automated audit discrepancy PDF generator
+├── public/                      # Frontend UI (HTML5, CSS3, Vanilla JS) served via Vercel CDN / FastAPI
+├── samples/                     # Sample invoice and purchase order datasets
+├── tests/                       # Unit, pipeline, auth, and live integration test suites
+├── Dockerfile                   # Production container (Python 3.12-slim + Tesseract OCR on port 7860)
+├── vercel.json                  # Vercel serverless Python + static asset routing
+└── requirements.txt             # Python dependencies
 ```
 
-## 6. Demo script (5 minutes)
+---
 
-1. **Load sample documents**: point at the seal, the red threads, the amber dashed one (missing HSN), the cut thread (line only on the invoice).
-2. "Explain only GST differences": the board dims everything else.
-3. "Show the results in a table", then "Give me a short summary", then "Generate a PDF report".
-4. Click a row for the field-by-field table. Show that IGST/UTGST are *not applicable*, not *missing*.
-5. Open LangSmith: show the trace tree, the masked prompt, and the Decimal engine tool run. Click 👍 and show the feedback.
-6. New conversation, attach `public/samples/INV-2026-0142.txt` and `PO-2026-0087.txt` to show real AI extraction.
+## 5-Minute Live Demo Walkthrough
 
-## Honest limits
+1. **Load Sample Documents:** Click **Load sample documents** to inspect the Loom Board—spot matching green threads, red discrepancy threads, amber dashed threads (missing HSN), and cut threads (items billed on the invoice without a matching PO line).
+2. **Targeted Filtering:** Ask *"Explain only GST differences"* to filter the board and isolate tax discrepancies.
+3. **Structured Reporting:** Ask *"Show the results in a table"*, *"Give me a short summary"*, and *"Generate a PDF report"* to download a formatted audit PDF.
+4. **Field-Level Inspection:** Click any row to inspect granular field comparisons (distinguishing *not applicable* IGST/UTGST from *missing* fields).
+5. **Observability Check:** Open LangSmith to inspect the traced `chat_turn` tree, PII-masked prompts, `reconcile_engine_decimal` tool run, and 👍/👎 user feedback.
+6. **Custom Upload Test:** Start a new conversation and upload `public/samples/INV-2026-0142.txt` alongside `PO-2026-0087.txt` to test live AI extraction.
 
-Text-based PDF, `.xlsx`, `.csv`, `.txt`, `.json` are supported. Scanned PDFs and images need Tesseract (not installed here, included in Docker).
-Extraction quality on messy invoices depends on the model; arithmetic inconsistencies are flagged for manual review.
+---
+
+## Deployment & Honest Limits
+
+* **Vercel (Serverless):** Serves `public/` via CDN and runs FastAPI as a serverless Python function (`60s` max timeout). Uploads are capped at `3 MB` per file (`4 MB` per request), and conversation history persists in the visitor's browser.
+* **Docker (Render / Railway / Cloud Run / HF Spaces):** Includes `tesseract-ocr` for scanned PDFs/images and runs on port `7860`.
+* **Supported Formats:** Text-based `.pdf`, `.xlsx`, `.csv`, `.txt`, and `.json` (plus scanned PDFs/images when deployed via Docker). Arithmetic inconsistencies are always flagged deterministically for human review.
